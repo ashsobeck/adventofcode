@@ -1,17 +1,9 @@
 pos = ["r", "o", "y", "g", "b", "v"]
 
-hops =
-  File.read!("day2.txt")
-  |> String.trim_trailing("\n")
-  |> String.split("", trim: true)
-
-IO.inspect(hops)
-
-ans =
-  hops
+dist = fn h ->
+  h
   |> Enum.reduce([{0, "r"}], fn x, acc ->
     sum = elem(hd(acc), 0)
-    IO.inspect(hd(acc))
     idx_n = Enum.find_index(pos, fn n -> x == n end)
     idx_c = Enum.find_index(pos, fn x -> x == elem(hd(acc), 1) end)
 
@@ -20,5 +12,21 @@ ans =
       idx_n <= idx_c -> [{sum + (Enum.count(pos) - idx_c + idx_n), x} | acc]
     end
   end)
+end
 
-IO.inspect(hd(ans))
+hops =
+  File.read!("day2.txt")
+  |> String.trim_trailing("\n")
+  |> String.split("", trim: true)
+
+hops2 =
+  hops
+  |> Enum.sort(
+    &(Enum.find_index(pos, fn n -> n == &1 end) > Enum.find_index(pos, fn m -> m == &2 end))
+  )
+  |> then(fn a -> Enum.split(a, Enum.find_index(a, fn n -> n == "r" end)) end)
+  |> then(fn {a, b} -> b ++ a end)
+  |> dist.()
+
+IO.inspect(hd(dist.(hops)))
+IO.inspect(hd(hops2))
